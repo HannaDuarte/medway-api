@@ -1,6 +1,8 @@
 from django.db import models
 
-from question.models import Question
+from question.models import Question, Alternative
+
+from student.models import Student 
 
 
 class Exam(models.Model):
@@ -22,3 +24,14 @@ class ExamQuestion(models.Model):
 
     def __str__(self):
         return f'{self.question} - {self.exam}'
+
+class Answer(models.Model):
+    student = models.ForeignKey(Student, on_delete=models.CASCADE, related_name='answers')
+    exam = models.ForeignKey(Exam, on_delete=models.CASCADE, related_name='answers')
+    question = models.ForeignKey(Question, on_delete=models.CASCADE)
+    selected_option = models.ForeignKey(Alternative, on_delete=models.CASCADE)
+    is_correct = models.BooleanField(null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ('student', 'exam', 'question')
